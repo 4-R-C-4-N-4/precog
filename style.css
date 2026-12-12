@@ -53,6 +53,10 @@ button.primary { border-color: var(--accent); color: var(--accent); }
 }
 .title h1 { margin: 0; font-size: 1.6rem; font-weight: normal; letter-spacing: .08em; }
 .title .sub { margin: 2px 0 0; color: var(--muted); font-style: italic; font-size: .9rem; }
+.title .games { margin: 4px 0 0; font-family: var(--mono); font-size: .7rem; color: #5d5a54; }
+.title .games [aria-current] { color: var(--muted); }
+.title .games a { text-decoration: none; }
+.title .games a:hover { text-decoration: underline; }
 .modes { display: flex; gap: 6px; }
 .mode-btn { font-family: var(--mono); font-size: .8rem; padding: 6px 10px; }
 .mode-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }

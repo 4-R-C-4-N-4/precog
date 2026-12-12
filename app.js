@@ -3,21 +3,18 @@
 
 import { drandSource, createRun, verifyLog, hasCrypto, oneIn, fmtP } from "./core/index.js";
 import { game, CARDS, SUITS, SUIT_TITLE, ELEMENT, SUIT_HUE, RANK_NAMES, RANK_SHORT, artFor, guessFrom } from "./games/minor-arcana.js";
+import {
+  $, wait, fmtRound, short, pad, C_TAG, C_DIM,
+  setupModes, createRecord, showVerify, setupLogCheck, downloadLog,
+} from "./ui/shared.js";
 
 const RUN_LENGTH = 25;
-const $ = (id) => document.getElementById(id);
 const body = document.body;
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const wait = (ms) => new Promise((r) => setTimeout(r, reduceMotion ? Math.min(ms, 200) : ms));
-const fmtRound = (r) => r.toLocaleString("en-US");
-const short = (h) => h.slice(0, 10) + "…" + h.slice(-6);
-const pad = (n) => String(n).padStart(2, "0");
 
 const source = drandSource();
 let run = null;
 let pick = { suit: null, rank: null };
 let busy = false;
-let mode = "table";
 
 // ---------- pick-button graphics ----------
 function pentagram() {
@@ -115,15 +112,7 @@ function setBusy(v) {
 }
 
 // ---------- views ----------
-function setMode(m) {
-  mode = m;
-  body.dataset.mode = m;
-  $("table").hidden = m !== "table";
-  $("record").hidden = m !== "record";
-  document.querySelectorAll(".mode-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
-  if (m === "record") $("screen").scrollTop = $("screen").scrollHeight;
-}
-document.querySelectorAll(".mode-btn").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+const setMode = setupModes();
 
 document.addEventListener("keydown", (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest("input, summary")) return;
@@ -133,30 +122,7 @@ document.addEventListener("keydown", (e) => {
 
 // ---------- the record ----------
 const screen = $("screen");
-function line(cls, html) {
-  const d = document.createElement("div");
-  d.className = "row " + cls;
-  d.innerHTML = html;
-  screen.appendChild(d);
-  screen.scrollTop = screen.scrollHeight;
-  return d;
-}
-function typeInto(el, text) {
-  if (reduceMotion) { el.textContent = text; return Promise.resolve(); }
-  return new Promise((resolve) => {
-    let i = 0;
-    const step = () => {
-      i = Math.min(text.length, i + 3);
-      el.textContent = text.slice(0, i);
-      if (i < text.length) setTimeout(step, 10); else resolve();
-    };
-    step();
-  });
-}
-
-// ---------- console voice ----------
-const C_TAG = "color:#c9b37e;font-family:monospace";
-const C_DIM = "color:#8b877e;font-family:monospace";
+const { line, typeInto } = createRecord(screen);
 
 // ---------- tally ----------
 function updateTally() {
@@ -304,51 +270,13 @@ async function finish() {
   showVerify($("r-verify"), await verifyLog(run.exportData(), { game, source }));
 }
 
-function showVerify(el, v) {
-  if (v.checked === 0) {
-    el.textContent = v.problems.length ? v.problems[0] + "." : "No revealed guesses to check.";
-    el.className = "verify bad";
-    return;
-  }
-  const pending = v.pending ? ` ${v.pending} sealed guess${v.pending > 1 ? "es" : ""} never resolved.` : "";
-  if (v.problems.length === 0) {
-    el.textContent = `${v.good} of ${v.checked} guesses check out: sealed before their round, signed by drand, drawn by the published rule. ${v.summary.bits.total.toFixed(2)} bits.${pending}`;
-    el.className = "verify ok";
-  } else {
-    el.textContent = `${v.good} of ${v.checked} guesses check out. ${v.problems.slice(0, 3).join("; ")}.${pending}`;
-    el.className = "verify bad";
-  }
-}
-
-function exportLog() {
-  if (!run) return;
-  const data = run.exportData();
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `precog-${run.id}.json`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
+const exportLog = () => downloadLog(run, "precog");
 
 $("btn-lock").addEventListener("click", lock);
 $("btn-new").addEventListener("click", startRun);
 $("btn-export").addEventListener("click", exportLog);
 $("btn-export-now").addEventListener("click", exportLog);
-$("log-file").addEventListener("change", async (e) => {
-  const f = e.target.files && e.target.files[0];
-  const el = $("file-verify");
-  if (!f) return;
-  try {
-    const data = JSON.parse(await f.text());
-    showVerify(el, await verifyLog(data, { game, source }));
-  } catch (err) {
-    el.textContent = "That file isn't a precog log I can read.";
-    el.className = "verify bad";
-  }
-});
+setupLogCheck($("log-file"), $("file-verify"), source);
 
 // for the curious, in the console
 window.precog = { game, source, verifyLog, get run() { return run; } };
