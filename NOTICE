@@ -1,0 +1,9 @@
+precog is MIT licensed (see LICENSE). It includes material from elsewhere:
+
+- cards/: Waite–Smith (1909) Minor Arcana scans, art by Pamela Colman Smith,
+  public domain, via Wikimedia Commons, copied from
+  https://github.com/4-R-C-4-N-4/tiny-games (Apache-2.0).
+- games/minor-arcana.js: card ids, rank names, suit titles and suit hues follow
+  tarot/src/data.ts and tarot/src/art.ts in tiny-games (Apache-2.0).
+- vendor/bls-verify.js: a bundle of @noble/curves and @noble/hashes,
+  MIT, (c) 2022 Paul Miller.

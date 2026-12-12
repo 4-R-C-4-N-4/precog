@@ -15,10 +15,125 @@ It's the sibling of [zener](https://github.com/4-R-C-4-N-4/zener). In zener the
 target already exists and is sealed before you guess. Here your guess is sealed,
 and the target is still in the future.
 
-## Status
+This is precog 1. The core it runs on is built so a later precog game, such as
+the I Ching, only has to bring its own outcomes and tiers.
 
-Planned. There's no game yet, only the plan in [docs/GOALS.md](docs/GOALS.md).
+## How to play
+
+- Pick a **suit** (wands, cups, swords, pentacles, shown with their elements), a
+  **rank** (ace to 10, page, knight, queen, king), or both. Both together is one
+  **exact card**. The bar at the bottom shows your guess and its odds: 1 in 4,
+  1 in 14 or 1 in 56. Tap a pick again to clear it, or press Escape.
+- **Lock it in** (or press Enter). The guess is sealed and tied to the drand
+  round after next, a few seconds away. When that round is published, the card
+  is drawn from it and turned face up with its full Waite–Smith art.
+- Every card goes back in the deck, so every draw has the same odds.
+- A run is 25 guesses. At the end you get your bits of surprise against
+  chance, each tier's hits against its odds, every card drawn, and a check of
+  the whole log. **Record** shows the run as a transmission log as it happens.
+  **Export log** saves it as JSON, and **Check an exported log** (under "How it
+  works") verifies any saved run, offline.
+
+## How a guess is kept honest
+
+1. When you lock in, the page asks the beacon for its latest round and ties
+   your guess to the round two after it (or two after the round your device's
+   clock says is current, if that's later).
+2. Your guess is sealed as SHA-256 of `game|tier|value|round|timestamp|nonce`,
+   with a secret random nonce, and the hash goes in the log.
+3. When the round is published, the page fetches it and checks its BLS
+   signature against drand quicknet's public key, so a relay can't make one up.
+   The round's randomness is the SHA-256 of that signature.
+4. The card comes from the randomness by a fixed rule. Read the 32 bytes as one
+   256-bit big-endian number x. If x is below floor(2^256 / 56) × 56, the card
+   is x mod 56, counting wands, cups, swords, pentacles, each ace to king. If
+   not, x becomes SHA-256(x) and the rule runs again. That throws away the 16
+   values that would tilt the odds, so all 56 cards are exactly equally likely.
+5. The guess and nonce are revealed and logged. Anyone can re-hash them, check
+   the signature and redo the draw.
+
+The browser's own randomness only makes the nonce and the run id. It never
+picks a card.
+
+## Scoring
+
+An exact-card guess also says what suit and rank you expect, so it's scored on
+all three. Guess the Queen of Cups, draw the Queen of Swords, and the rank is a
+hit while the suit and card are misses.
+
+Each guess scores **bits of surprise** for what it got right: take the tiers
+that hit, count the cards that agree with the draw on all of them, and score
+log2(56 / that count). A suit hit is 2 bits, a rank hit about 3.81, the exact
+card about 5.81, a miss 0. Nothing counts twice: an exact hit is 5.81, not
+2 + 3.81 + 5.81.
+
+The run compares your total with what chance gives for the very guesses you
+made, worked out exactly from all 56 cards (mean and spread), and shows a
+z-score and p-value from a normal approximation. Each tier also shows its hits
+against its own odds with an exact p-value. Because every guess is measured
+against its own chance, no way of guessing is better than another.
+
+## Run it locally
+
+It's a static page with no build step and no dependencies.
+
+```sh
+python3 -m http.server 8000
+# then open http://localhost:8000
+```
+
+Hashing needs a secure context, so use `localhost` or https rather than a
+plain http address on your network. The page needs to reach the drand relays
+(api.drand.sh, api2.drand.sh, api3.drand.sh, drand.cloudflare.com).
+
+Tests need Node 20 or later and nothing else:
+
+```sh
+npm test
+```
+
+## Layout
+
+- `core/`: the game-agnostic precog core. The beacon source
+  (`source-drand.js`, behind a small interface so another source can be swapped
+  in), the unbiased draw (`draw.js`), sealing (`commit.js`), tiers, chance and
+  scoring (`game.js`, `stats.js`), and the run and its log (`run.js`).
+- `games/minor-arcana.js`: everything specific to precog 1. The 56 cards, the
+  suit, rank and card tiers, and where the art lives.
+- `app.js`, `index.html`, `style.css`: the precog 1 page.
+- `cards/`: the Waite–Smith art. See `cards/README.md`.
+- `vendor/`: the BLS signature check. See `vendor/README.md`.
+
+A later game, such as the I Ching, adds its own file next to
+`games/minor-arcana.js` (64 hexagrams, with tiers such as a trigram or the
+whole hexagram) and its own page. The tests already run the core on a 64
+hexagram set.
+
+## Choices made for now
+
+These were open in the goals; the game uses these defaults:
+
+- **Combining tiers:** bits of surprise, as above.
+- **Exact card with only the suit right:** counts the same as a suit-only hit
+  (2 bits). Guessing an exact card is never worse, but it isn't better either,
+  since chance is worked out for the same guesses.
+- **Beacon:** drand quicknet, a round every 3 seconds.
+- **Which round:** the round after next, by the beacon or this device's clock,
+  whichever is later.
+- **Beacon unreachable:** the guess stays locked to its round and the page
+  keeps trying until the round arrives, since it's published either way.
+- **Public timestamp for the seal:** not yet. The seal's time is this device's
+  clock, plus the beacon's latest round at lock time. That convinces you, but
+  someone else has to trust your clock.
+- **Run length:** 25 guesses, like zener, decided up front so a run can't be
+  stopped early on a good streak.
+- **Pick buttons:** four suit icons drawn in their element's colour, and
+  fourteen rank buttons (A, 2 to 10, P, Kn, Q, K). Picking both shows the exact
+  card's art in the guess bar.
+
+The full plan is in [docs/GOALS.md](docs/GOALS.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The card art is public domain; see [NOTICE](NOTICE) for where
+things came from.

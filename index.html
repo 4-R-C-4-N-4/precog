@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>precog · sensing a card before it's drawn</title>
+  <meta name="description" content="A precognition test with the Minor Arcana. Your guess is sealed first, then the card is drawn from a public randomness beacon, and your score is held up against chance.">
+  <meta property="og:title" content="precog · sensing a card before it's drawn">
+  <meta property="og:description" content="A precognition test with the Minor Arcana. Your guess is sealed first, then the card is drawn from a public randomness beacon, and your score is held up against chance.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://4-r-c-4-n-4.github.io/precog/">
+  <link rel="canonical" href="https://4-r-c-4-n-4.github.io/precog/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M8 50Q50 12 92 50Q50 88 8 50Z' fill='none' stroke='%23c9b37e' stroke-width='7' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='50' r='13' fill='%23c9b37e'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://api.drand.sh" crossorigin>
+</head>
+<body data-mode="table">
+  <header class="top">
+    <div class="title">
+      <h1>· precog ·</h1>
+      <p class="sub">sensing a card before it's drawn</p>
+    </div>
+    <nav class="modes" aria-label="View">
+      <button type="button" class="mode-btn" data-mode="table" aria-pressed="true">Table</button>
+      <button type="button" class="mode-btn" data-mode="record" aria-pressed="false">Record</button>
+    </nav>
+  </header>
+
+  <section class="tally" aria-live="polite">
+    <span>guess <b id="guess-no">1</b>/<span id="run-length">25</span></span>
+    <span>bits <b id="bits">0.0</b></span>
+    <span>chance <b id="expected">0.0</b></span>
+  </section>
+
+  <main>
+    <!-- Table: the card, face down until its round arrives -->
+    <section id="table" class="view" aria-label="Table">
+      <div class="table">
+        <div class="card" id="card" aria-label="The card">
+          <div class="face back" aria-hidden="true"><span class="sigil">⟡</span></div>
+          <div class="face front" id="card-front" aria-hidden="true"><img id="card-img" alt=""></div>
+        </div>
+      </div>
+      <p class="verdict" id="verdict" aria-live="polite"></p>
+      <p class="status" id="status" aria-live="polite"></p>
+      <p class="seal-line" id="seal-line"></p>
+    </section>
+
+    <!-- Record: the transmission log -->
+    <section id="record" class="view" aria-label="Record" hidden>
+      <div class="screen" id="screen" role="log" aria-live="polite"></div>
+    </section>
+
+    <!-- End of a run -->
+    <section id="results" class="results" hidden aria-labelledby="results-title">
+      <h2 id="results-title">· the run ·</h2>
+      <div class="stats">
+        <div><span class="num" id="r-bits">0.0</span><span class="lbl">bits</span></div>
+        <div><span class="num" id="r-expected">0.0</span><span class="lbl">by chance</span></div>
+        <div><span class="num" id="r-z">0.00</span><span class="lbl">z-score</span></div>
+      </div>
+      <p class="pline" id="r-p"></p>
+      <table class="tiers" aria-label="Hits by tier">
+        <thead><tr><th>tier</th><th>guesses</th><th>hits</th><th>by chance</th><th>p</th></tr></thead>
+        <tbody id="r-tiers"></tbody>
+      </table>
+      <ol class="strip" id="r-strip" aria-label="Every card drawn in the run"></ol>
+      <p class="verify" id="r-verify"></p>
+      <div class="actions">
+        <button type="button" id="btn-new" class="primary">New run</button>
+        <button type="button" id="btn-export">Export log</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="picks" id="picks" aria-label="Your guess">
+    <div class="suit-row" id="suit-row" role="group" aria-label="Suit"></div>
+    <div class="rank-row" id="rank-row" role="group" aria-label="Rank"></div>
+    <div class="lockbar">
+      <div class="guess-preview" id="guess-preview" aria-hidden="true"></div>
+      <div class="guess-text">
+        <span class="guess-name" id="guess-name">Pick a suit, a rank, or both.</span>
+        <span class="guess-odds" id="guess-odds">both together is an exact card</span>
+      </div>
+      <button type="button" id="btn-lock" class="primary" disabled>Lock it in</button>
+    </div>
+  </footer>
+
+  <details class="about">
+    <summary>How it works</summary>
+    <p>Pick a suit, a rank, or both. A suit alone is 1 in 4, a rank alone is 1 in 14, and both together name one exact card, 1 in 56. Every card goes back in the deck, so each draw has the same odds.</p>
+    <p>When you lock it in, your guess is sealed as a SHA-256 hash of the guess, the time, a secret nonce and a future round of the <a href="https://drand.love" rel="noopener">drand</a> quicknet beacon, which publishes a new random value every 3 seconds. Your guess is tied to the round after next, so the card doesn't exist yet. Nothing in this page picks it.</p>
+    <p>When the round comes out, the page checks the beacon's BLS signature against drand's public key, and turns its randomness into a card by a fixed rule: read the 32 bytes as one big number <i>x</i>; if <i>x</i> is below the largest multiple of 56 that fits in 256 bits, the card is <i>x</i> mod 56 in the order wands, cups, swords, pentacles, ace to king; otherwise hash <i>x</i> and try again. That keeps all 56 cards exactly equally likely.</p>
+    <p>An exact-card guess is also scored on its suit and its rank, so guessing the Queen of Cups and drawing the Queen of Swords is a rank hit. Each guess scores bits of surprise from what it got right: a suit hit is 2 bits, a rank hit about 3.81, the exact card about 5.81, and a miss 0. The run compares your bits with what chance gives for the same guesses, and each tier's hits with its own odds.</p>
+    <p>Nothing is stored or sent anywhere except the requests for beacon rounds. The log lives in this tab until you export it, and anyone can check an exported log here, offline.</p>
+    <div class="about-actions">
+      <button type="button" id="btn-export-now">Export the log so far</button>
+    </div>
+    <label class="check-log">Check an exported log <input type="file" id="log-file" accept="application/json,.json"></label>
+    <p class="verify" id="file-verify"></p>
+  </details>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

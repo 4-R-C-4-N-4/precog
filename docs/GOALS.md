@@ -88,6 +88,8 @@ For an I Ching game, the outcome set would be the 64 hexagrams, with tiers of it
 
 ## Open questions
 
+The first version picks a default for each of these; see "Choices made for now" in the [README](../README.md). They stay open here.
+
 - How do weighted hits combine across tiers? One option is to score each hit in bits of surprise (a suit hit is 2 bits, a rank hit about 3.8, an exact card about 5.8) and compare the total against what chance gives.
 - When you guess an exact card and get only the suit right, does that count the same as a suit-only guess? If it does, guessing an exact card every time is never worse, and the suit and rank tiers become a matter of taste.
 - Which beacon: drand mainnet (every 30 seconds), drand quicknet (every 3 seconds), or another such as the NIST beacon as a backup?
