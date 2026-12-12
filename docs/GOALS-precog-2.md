@@ -170,7 +170,7 @@ picker page can still be added at the root later without moving anything.
   time, when the round arrives, then shows its number and name. It respects
   reduced motion, as precog 1 does.
 - **Trigram buttons** show the three lines and the image's name, in the same
-  dark, gold-on-violet look as precog 1, so the two read as siblings.
+  dark, gold-on-black look as precog 1, so the two read as siblings.
 - **Results** show the run's hexagrams as a strip of small figures, each
   guess's lines marked right or wrong.
 - **Share preview:** its own image and tags for /iching/, like the other
