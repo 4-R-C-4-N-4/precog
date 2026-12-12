@@ -3,6 +3,7 @@
 ## The game
 
 - You guess a Minor Arcana card that hasn't been chosen yet. The card is drawn only after your guess is locked.
+- Every draw is independent. The card goes back into the deck after each draw, so every guess faces the same odds and the exact card is always 1 in 56.
 - The deck is the 56 Minor Arcana: four suits (wands, cups, swords, pentacles), each with ace to 10 and four court cards (page, knight, queen, king).
 - You can guess at three levels of specificity:
   - **Suit:** wands (fire), cups (water), swords (air) or pentacles (earth). Chance is 1 in 4.
@@ -37,6 +38,8 @@ This turns zener around. In zener the card is drawn and sealed, then you guess. 
 ## The cards
 
 - The 56 Minor Arcana only.
+- The drawn card is shown with its full Waite–Smith art, not as text.
+- The pick buttons need graphics of their own, such as suit and rank icons, so a guess can be made at any tier without picking from 56 full cards.
 - Suits carry their elements: wands fire, cups water, swords air, pentacles earth.
 - No planetary, astrological or Golden Dawn attributions.
 
@@ -48,6 +51,26 @@ The tarot game in [tiny-games](https://github.com/4-R-C-4-N-4/tiny-games/tree/ma
 - **Card names and ids:** `tarot/src/data.ts` has the rank names (`RANK_NAMES`), suit titles (`SUIT_TITLE`) and the same `{suit}-{n}` ids, which this game can use as-is. The upright and reversed meanings and descriptions there aren't needed.
 - **Suit colors:** `tarot/src/art.ts` gives each suit a color from its element (`SUIT_HUE`: wands ember orange, cups deep blue, swords steel violet, pentacles leaf green), which would keep the two games looking related.
 - tiny-games is Apache-2.0 and this repo is MIT. The scans are public domain either way; the names, ids and colors are your own code, so it's only a matter of noting where they came from.
+
+## Built to extend
+
+This is precog 1. The I Ching may be the next precog game, so the design has two layers, and the second game should only have to supply its own outcome set and tiers.
+
+### Shared, and game-agnostic
+
+- **Randomness source:** abstract and pluggable. The beacon is one source behind a common interface, and another source can be swapped in without touching the rest.
+- **Draw:** turns a random value into one outcome from any outcome set of any size, without bias, and with replacement. The same random value always gives the same outcome.
+- **Guess, chance and scoring:** a game declares its tiers. Each tier says which outcomes a guess at that tier covers, and its chance comes from that count over the size of the outcome set. Hits, expected hits, weighting by unlikeliness and the stats against chance all work from those numbers alone.
+- **Commit and reveal:** locking a guess, tying it to a future round, and revealing and checking it, the same for every game.
+- **The log:** the same append-only, exportable, checkable record for every game.
+
+### Specific to precog 1
+
+- The outcome set: the 56 Minor Arcana.
+- The tiers: suit and element, rank, and exact card, with the rule that an exact card sets its suit and rank.
+- The art: the Waite–Smith scans and the pick-button graphics.
+
+For an I Ching game, the outcome set would be the 64 hexagrams, with tiers of its own, such as a single trigram or the whole hexagram.
 
 ## Hosting
 
@@ -72,4 +95,4 @@ The tarot game in [tiny-games](https://github.com/4-R-C-4-N-4/tiny-games/tree/ma
 - Which round is a guess tied to: the next one, or one a few rounds ahead to leave room for clock drift?
 - A hash and timestamp kept in your own browser prove the guess to you, but not to someone else, who has to trust your clock. Should the locked hash also go somewhere public with its own timestamp before the round?
 - How long is a run: a fixed number of guesses, as zener's 25, or open-ended?
-- Does the drawn card show as the Waite–Smith scan, or as a plain text card?
+- What do the pick-button graphics look like: suit and element icons, rank numerals and court figures, and how does picking an exact card show on them?
