@@ -1,0 +1,154 @@
+/* precog 2 · the I Ching. Builds on ../style.css (precog 1's look). */
+
+/* Line graphics */
+svg .ln { fill: var(--text); }
+svg .ln.open { fill: none; stroke: var(--line); stroke-width: 1.2; stroke-dasharray: 4 3; }
+svg .ln.hit { fill: var(--hit); }
+svg .ln.miss { fill: #6e5a55; }
+svg .ln.drawn { fill: var(--text); }
+svg .ln.pending { fill: none; stroke: var(--line); stroke-dasharray: 4 3; }
+
+/* The cast */
+.cast-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px 0;
+}
+.cast {
+  width: min(48vw, 210px);
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  transition: box-shadow .3s ease;
+}
+.cast svg { display: block; width: 100%; height: auto; overflow: visible; }
+.cast .uncast .ln.open { stroke: #3a3934; }
+.cast.hit-hex { box-shadow: 0 0 0 2px var(--accent), 0 0 24px rgba(201,179,126,.45); }
+.cast.hit-hex svg .ln.hit { fill: var(--accent); }
+.hex-name {
+  margin: 0;
+  text-align: center;
+  min-height: 2.6em;
+  font-size: 1.1rem;
+}
+.hex-name .no { font-family: var(--mono); color: var(--accent); }
+.hex-name .zh { letter-spacing: .05em; }
+.hex-name .py { font-style: italic; }
+.hex-name .en { display: block; color: var(--muted); font-size: .9rem; font-style: italic; margin-top: 2px; }
+
+/* Trigram pick buttons */
+.tri-label {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: .68rem;
+  color: var(--muted);
+  letter-spacing: .06em;
+  margin-bottom: -4px;
+}
+.tri-label .tri-hint { color: #5d5a54; }
+.tri-row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+.pick.tri {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0 5px;
+  min-width: 0;
+}
+.pick.tri svg { width: 56%; max-width: 34px; height: auto; }
+.pick.tri .img { font-family: var(--mono); font-size: .6rem; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.pick.tri[aria-pressed="true"] svg .ln { fill: var(--accent); }
+.pick.tri[aria-pressed="true"] .img { color: var(--accent); }
+@media (max-width: 420px) {
+  .tri-row { gap: 3px; }
+  .pick.tri .img { font-size: .52rem; letter-spacing: -.02em; }
+}
+
+/* Guess preview: the hexagram the guess describes, open lines dashed */
+.guess-preview.hex { width: 40px; height: 40px; border: none; padding: 2px; }
+.guess-preview.hex svg { width: 100%; height: auto; }
+.chart-btn { font-family: var(--mono); font-size: .75rem; padding: 8px 10px; white-space: nowrap; }
+
+/* The chart of 64 */
+.chart-wrap {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.72);
+  display: grid;
+  place-items: center;
+  z-index: 10;
+  padding: 12px;
+}
+.chart-panel {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  width: min(100%, 640px);
+  max-height: 92dvh;
+  display: flex;
+  flex-direction: column;
+}
+.chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.chart-head h2 { margin: 0; font-size: 1rem; font-weight: normal; letter-spacing: .04em; }
+.chart-head button { padding: 4px 10px; }
+.chart-grid {
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  padding: 12px;
+}
+@media (max-width: 560px) {
+  .chart-grid { grid-template-columns: repeat(4, 1fr); }
+}
+.hex-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px 6px;
+  min-width: 0;
+}
+.hex-pick svg { width: 60%; max-width: 40px; height: auto; }
+.hex-pick .no { font-family: var(--mono); font-size: .75rem; color: var(--accent); }
+.hex-pick .nm { font-size: .62rem; color: var(--muted); line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.hex-pick[aria-pressed="true"] { border-color: var(--accent); background: #1e1b14; }
+
+/* Results strip */
+.hex-strip {
+  list-style: none;
+  padding: 0;
+  margin: 10px auto;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  max-width: 320px;
+}
+.hex-strip li {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 8px 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.hex-strip li svg { width: 100%; height: auto; }
+.hex-strip li .no { font-family: var(--mono); font-size: .65rem; color: var(--muted); }
+.hex-strip li.hit-hex { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+@media (max-height: 760px) {
+  .cast { width: min(36vw, 150px); padding: 16px 18px; }
+}

@@ -7,3 +7,7 @@ precog is MIT licensed (see LICENSE). It includes material from elsewhere:
   tarot/src/data.ts and tarot/src/art.ts in tiny-games (Apache-2.0).
 - vendor/bls-verify.js: a bundle of @noble/curves and @noble/hashes,
   MIT, (c) 2022 Paul Miller.
+- games/iching.js: the King Wen sequence, hexagram and trigram names are
+  traditional. The English hexagram names are the Unicode standard's
+  character names for U+4DC0 to U+4DFF, and the trigram image names are its
+  names for U+2630 to U+2637.

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>precog 2 · sensing a hexagram before it's cast</title>
+  <meta name="description" content="A precognition test with the 64 hexagrams of the I Ching. Your guess is sealed first, then the hexagram is cast from a public randomness beacon, and your score is held up against chance.">
+  <meta property="og:title" content="precog 2 · sensing a hexagram before it's cast">
+  <meta property="og:description" content="A precognition test with the 64 hexagrams of the I Ching. Your guess is sealed first, then the hexagram is cast from a public randomness beacon, and your score is held up against chance.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://4-r-c-4-n-4.github.io/precog/iching/">
+  <meta property="og:image" content="https://4-r-c-4-n-4.github.io/precog/iching/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Six gold lines of a hexagram on black, with the words precog 2, I Ching">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="precog 2 · sensing a hexagram before it's cast">
+  <meta name="twitter:description" content="A precognition test with the 64 hexagrams of the I Ching, scored against chance.">
+  <meta name="twitter:image" content="https://4-r-c-4-n-4.github.io/precog/iching/og-image.png">
+  <link rel="canonical" href="https://4-r-c-4-n-4.github.io/precog/iching/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%23c9b37e'%3E%3Crect x='12' y='14' width='76' height='12' rx='2'/%3E%3Crect x='12' y='44' width='32' height='12' rx='2'/%3E%3Crect x='56' y='44' width='32' height='12' rx='2'/%3E%3Crect x='12' y='74' width='76' height='12' rx='2'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="iching.css">
+  <link rel="preconnect" href="https://api.drand.sh" crossorigin>
+</head>
+<body data-mode="table" class="iching">
+  <header class="top">
+    <div class="title">
+      <h1>· precog 2 ·</h1>
+      <p class="sub">sensing a hexagram before it's cast</p>
+      <p class="games"><a href="../">precog 1 · Minor Arcana</a> · <span aria-current="page">precog 2 · I Ching</span></p>
+    </div>
+    <nav class="modes" aria-label="View">
+      <button type="button" class="mode-btn" data-mode="table" aria-pressed="true">Table</button>
+      <button type="button" class="mode-btn" data-mode="record" aria-pressed="false">Record</button>
+    </nav>
+  </header>
+
+  <section class="tally" aria-live="polite">
+    <span>guess <b id="guess-no">1</b>/<span id="run-length">25</span></span>
+    <span>bits <b id="bits">0.0</b></span>
+    <span>chance <b id="expected">0.0</b></span>
+  </section>
+
+  <main>
+    <!-- Table: the hexagram, uncast until its round arrives -->
+    <section id="table" class="view" aria-label="Table">
+      <div class="cast-area">
+        <div class="cast" id="cast" aria-hidden="true"></div>
+        <p class="hex-name" id="hex-name" aria-live="polite"></p>
+      </div>
+      <p class="verdict" id="verdict" aria-live="polite"></p>
+      <p class="status" id="status" aria-live="polite"></p>
+      <p class="seal-line" id="seal-line"></p>
+    </section>
+
+    <!-- Record: the transmission log -->
+    <section id="record" class="view" aria-label="Record" hidden>
+      <div class="screen" id="screen" role="log" aria-live="polite"></div>
+    </section>
+
+    <!-- End of a run -->
+    <section id="results" class="results" hidden aria-labelledby="results-title">
+      <h2 id="results-title">· the run ·</h2>
+      <div class="stats">
+        <div><span class="num" id="r-bits">0.0</span><span class="lbl">bits</span></div>
+        <div><span class="num" id="r-expected">0.0</span><span class="lbl">by chance</span></div>
+        <div><span class="num" id="r-z">0.00</span><span class="lbl">z-score</span></div>
+      </div>
+      <p class="pline" id="r-p"></p>
+      <table class="tiers" aria-label="Hits by tier">
+        <thead><tr><th>tier</th><th>tries</th><th>hits</th><th>by chance</th><th>p</th></tr></thead>
+        <tbody id="r-tiers"></tbody>
+      </table>
+      <ol class="hex-strip" id="r-strip" aria-label="Every hexagram cast in the run"></ol>
+      <p class="verify" id="r-verify"></p>
+      <div class="actions">
+        <button type="button" id="btn-new" class="primary">New run</button>
+        <button type="button" id="btn-export">Export log</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="picks" id="picks" aria-label="Your guess">
+    <div class="tri-label"><span>above</span><span class="tri-hint">upper trigram</span></div>
+    <div class="tri-row" id="upper-row" role="group" aria-label="Upper trigram"></div>
+    <div class="tri-label"><span>below</span><span class="tri-hint">lower trigram</span></div>
+    <div class="tri-row" id="lower-row" role="group" aria-label="Lower trigram"></div>
+    <div class="lockbar">
+      <div class="guess-preview hex" id="guess-preview" aria-hidden="true"></div>
+      <div class="guess-text">
+        <span class="guess-name" id="guess-name">Pick a trigram above, below, or both.</span>
+        <span class="guess-odds" id="guess-odds">both together is one hexagram</span>
+      </div>
+      <button type="button" id="btn-chart" class="chart-btn" aria-haspopup="true" aria-controls="chart">By name</button>
+      <button type="button" id="btn-lock" class="primary" disabled>Lock it in</button>
+    </div>
+  </footer>
+
+  <!-- The 64, to pick one hexagram by name -->
+  <div class="chart-wrap" id="chart-wrap" hidden>
+    <section class="chart-panel" id="chart" role="group" aria-labelledby="chart-title">
+      <div class="chart-head">
+        <h2 id="chart-title">The 64, in King Wen order</h2>
+        <button type="button" id="btn-chart-close" aria-label="Close">✕</button>
+      </div>
+      <div class="chart-grid" id="chart-grid"></div>
+    </section>
+  </div>
+
+  <details class="about">
+    <summary>How it works</summary>
+    <p>Pick a trigram above, a trigram below, or both. A trigram is 1 in 8, and both together name one exact hexagram, 1 in 64. You can also pick a hexagram from the chart of all 64, by its number and name. Every cast is independent, so each one has the same odds.</p>
+    <p>When you lock it in, your guess is sealed as a SHA-256 hash of the guess, the time, a secret nonce and a future round of the <a href="https://drand.love" rel="noopener">drand</a> quicknet beacon, which publishes a new random value every 3 seconds. Your guess is tied to the round after next, so the hexagram doesn't exist yet. Nothing in this page casts it.</p>
+    <p>When the round comes out, the page checks the beacon's BLS signature against drand's public key, and casts the hexagram from its randomness by a fixed rule: read the 32 bytes as one big number <i>x</i>; the last six bits of <i>x</i> are the six lines, from the bottom line up, 1 for yang (solid) and 0 for yin (broken). That is <i>x</i> mod 64, and since 64 divides 2<sup>256</sup> exactly, all 64 hexagrams are exactly equally likely. The lines then give the hexagram's King Wen number and name.</p>
+    <p>A guess is scored line by line: a trigram says what three lines will be, and a hexagram says all six. Each line you get right is one bit of surprise, so an exact hexagram is 6 bits, a whole trigram 3, and a guess that gets 4 of 6 lines right is 4. The run compares your bits with what chance gives for the same guesses (3 bits a guess for a hexagram, 1.5 for a trigram), and shows the hits for lines, each trigram and the hexagram against their own odds.</p>
+    <p>Changing lines aren't part of the cast. With coins or yarrow stalks each line comes out yang or yin half the time, so the hexagram itself is cast with the same odds as here.</p>
+    <p>Names are the traditional Chinese names, with English from the Unicode standard's names for the hexagram symbols. There are no readings here: a hexagram is only a target.</p>
+    <p>Nothing is stored or sent anywhere except the requests for beacon rounds. The log lives in this tab until you export it, and anyone can check an exported log here, offline, from either precog game.</p>
+    <div class="about-actions">
+      <button type="button" id="btn-export-now">Export the log so far</button>
+    </div>
+    <label class="check-log">Check an exported log <input type="file" id="log-file" accept="application/json,.json"></label>
+    <p class="verify" id="file-verify"></p>
+  </details>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -6,8 +6,9 @@ Everything that makes precog 1 honest carries over unchanged: the guess is
 sealed first, the outcome comes later from a public beacon, every draw is
 independent, and the score is held up against chance.
 
-This file is the plan. The choices marked **open** are Ivy's to make; each
-one says what I'd suggest and why. Nothing is built yet.
+This file is the plan. The four choices that were open (how a hexagram is
+picked, scoring by line, changing lines, and where it lives) were settled on
+2026-12-12: all four as suggested below. They're marked **settled**.
 
 ## The game
 
@@ -81,7 +82,7 @@ A guess can be a trigram or a whole hexagram:
 A hexagram guess also says what you expect of each trigram, so it's scored on
 both, the way an exact card in precog 1 is scored on its suit and rank.
 
-**Open: partial credit by line.** The core can also score each of the six
+**Settled: partial credit by line.** The core can also score each of the six
 lines as its own 1 in 2 tier, with no code changes (I checked this against
 the core). Then a guess scores one bit for every line it gets right, and
 nothing counts twice:
@@ -94,7 +95,7 @@ nothing counts twice:
 Without it, only whole trigrams and whole hexagrams score: a hexagram guess
 that's one line off in each trigram scores 0.
 
-I suggest **scoring by line**. Lines are what a hexagram is made of, so this
+Settled: **scoring by line**. Lines are what a hexagram is made of, so this
 is the most natural unit of "how close was it", every guess gives more data
 for the stats, and a run of 25 becomes more sensitive to a real effect. The
 cost is that near-misses score, so a hit on the exact hexagram stands out less
@@ -102,7 +103,7 @@ on the scoreboard (6 bits against a chance average of 3).
 
 ## Picking a hexagram
 
-**Open: how a hexagram is picked.** Three ways, and they can be combined:
+**Settled: how a hexagram is picked.** Three ways, and they can be combined:
 
 1. **Two trigrams.** Eight lower-trigram buttons and eight upper-trigram
    buttons, each showing the trigram's three lines and its image. Pick one for
@@ -119,14 +120,14 @@ on the scoreboard (6 bits against a chance average of 3).
    Good for picking a hexagram you have in mind by name, but on a phone it's
    64 small targets, and it only makes exact guesses.
 
-I suggest **two trigrams** as the main way, with **the chart** behind a
-"pick by name" button for anyone who thinks in hexagrams. Line by line could
+Settled: **two trigrams** as the main way, with **the chart** behind a
+"By name" button for anyone who thinks in hexagrams. Line by line could
 come later, since the core change it needs is small and doesn't affect the
 others.
 
 ## Changing lines
 
-**Open: whether changing lines are in.** Traditional casting gives each line
+**Settled: whether changing lines are in.** Traditional casting gives each line
 one of four values (old yin, young yang, young yin, old yang), and the old
 lines change to make a second hexagram. Those four aren't equally likely
 (with coins they're 1/8, 3/8, 3/8, 1/8; with yarrow 1/16, 5/16, 7/16, 3/16),
@@ -136,7 +137,7 @@ The core could do it by drawing each line from equally likely pieces (3 coin
 tosses or 16 yarrow sixteenths per line), but it adds a second hexagram, a
 choice of method, and more tiers to explain.
 
-I suggest **leaving changing lines out** of precog 2. The game is about
+Settled: **changing lines are left out** of precog 2. The game is about
 sensing the hexagram; the cast hexagram is already uniform under both
 traditional methods, so nothing is lost by leaving them out, and they can be
 added later as their own tier.
@@ -146,7 +147,7 @@ added later as their own tier.
 The repo serves precog 1 at the root, https://4-r-c-4-n-4.github.io/precog/,
 from `index.html` and `app.js`.
 
-**Open: where precog 2 goes.**
+**Settled: where precog 2 goes.**
 
 1. **Its own folder:** https://4-r-c-4-n-4.github.io/precog/iching/, from
    `iching/index.html`, sharing `core/` from the repo root. Precog 1 stays
@@ -158,7 +159,7 @@ from `index.html` and `app.js`.
 3. **Its own repo:** would mean copying the core, which is what the two-layer
    design was meant to avoid.
 
-I suggest **its own folder**. It changes nothing that's already live, and a
+Settled: **its own folder**. It changes nothing that's already live, and a
 picker page can still be added at the root later without moving anything.
 
 ## Visuals
@@ -188,10 +189,11 @@ Small changes around it:
 
 - **The log checker** takes the game from the log's own `game` id, so one
   checker can verify a precog 1 or a precog 2 run.
-- **Shared page parts.** `app.js` holds pieces both pages need (the lock bar,
-  the Record log, the results screen, export and check). Moving those into a
-  shared `ui/` module keeps the two pages from drifting apart. That touches
-  precog 1's page, so its tests and a run through it come with that change.
+- **Shared page parts.** `ui/shared.js` holds the pieces both pages need:
+  the Record (transmission log), the Table and Record switch, the log check
+  and export. Each page keeps its own pick buttons, lock and reveal, since
+  those draw its own game. Precog 1's page now uses the shared module; its
+  tests and a full run through it were checked with that change.
 
 Only if line-by-line picking is chosen:
 

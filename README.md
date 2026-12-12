@@ -15,8 +15,8 @@ It's the sibling of [zener](https://github.com/4-R-C-4-N-4/zener). In zener the
 target already exists and is sealed before you guess. Here your guess is sealed,
 and the target is still in the future.
 
-This is precog 1. The core it runs on is built so a later precog game, such as
-the I Ching, only has to bring its own outcomes and tiers.
+This is precog 1. Its sibling, [precog 2](#precog-2-the-i-ching), does the
+same with the 64 hexagrams of the I Ching, on the same core.
 
 ## How to play
 
@@ -73,6 +73,32 @@ z-score and p-value from a normal approximation. Each tier also shows its hits
 against its own odds with an exact p-value. Because every guess is measured
 against its own chance, no way of guessing is better than another.
 
+## precog 2, the I Ching
+
+At [/precog/iching/](https://4-r-c-4-n-4.github.io/precog/iching/). You guess
+a hexagram before it's cast.
+
+- Pick a trigram **above**, a trigram **below**, or one of each for an exact
+  hexagram: 1 in 8 for a trigram, 1 in 64 for a hexagram. **By name** opens
+  all 64 in King Wen order, to pick one by its number and name.
+- The guess is sealed and tied to a drand round exactly as in precog 1.
+- The hexagram is the last six bits of the round's randomness (x mod 64),
+  from the bottom line up, 1 for yang and 0 for yin. 64 divides 2^256, so
+  nothing is thrown away and every hexagram is exactly equally likely. The
+  lines give its King Wen number and name.
+- Scoring is by line: a trigram says three lines and a hexagram all six, and
+  each line right is one bit. An exact hexagram is 6 bits, and chance gives
+  3 bits a guess for a hexagram and 1.5 for a trigram. The run shows lines,
+  each trigram and the hexagram against their own odds.
+- No changing lines: with coins or yarrow each line is yang or yin half the
+  time, so the hexagram itself has the same odds as here.
+- Names: the King Wen number, the Chinese name and pinyin, and the English
+  name from the Unicode standard's names for the hexagram symbols. No readings.
+
+The plan, with the choices behind it, is in
+[docs/GOALS-precog-2.md](docs/GOALS-precog-2.md). Either page can check an
+exported log from either game.
+
 ## Run it locally
 
 It's a static page with no build step and no dependencies.
@@ -100,14 +126,18 @@ npm test
   scoring (`game.js`, `stats.js`), and the run and its log (`run.js`).
 - `games/minor-arcana.js`: everything specific to precog 1. The 56 cards, the
   suit, rank and card tiers, and where the art lives.
+- `games/iching.js`: everything specific to precog 2. The 64 hexagrams, the
+  King Wen table, and the line, trigram and hexagram tiers.
+- `games/index.js`: both games by id, so a log is checked against its own game.
+- `ui/shared.js`: page parts both games share (the Record, the log check,
+  export, the view switch).
 - `app.js`, `index.html`, `style.css`: the precog 1 page.
+- `iching/`: the precog 2 page (it also uses `style.css`).
 - `cards/`: the Waite–Smith art. See `cards/README.md`.
 - `vendor/`: the BLS signature check. See `vendor/README.md`.
 
-A later game, such as the I Ching, adds its own file next to
-`games/minor-arcana.js` (64 hexagrams, with tiers such as a trigram or the
-whole hexagram) and its own page. The tests already run the core on a 64
-hexagram set.
+A further game adds its own file in `games/`, registers it in
+`games/index.js`, and brings its own page.
 
 ## Choices made for now
 
